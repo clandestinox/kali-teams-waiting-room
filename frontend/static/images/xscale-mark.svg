@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="320" viewBox="0 0 320 320" role="img" aria-label="XScale">
+  <rect width="320" height="320" rx="28" fill="#0b0c10"/>
+  <path d="M42 54h76l45 64 48-64h67l-79 103 84 109h-76l-49-69-52 69H38l86-110L42 54Z" fill="#45f3ff"/>
+  <path d="M116 64h41l-86 192H36l80-192Zm91 0h76l-86 192h-76l86-192Z" fill="#00ffa3" opacity=".82"/>
+  <path d="M48 282h224" stroke="#45f3ff" stroke-width="10" stroke-linecap="round"/>
+</svg>

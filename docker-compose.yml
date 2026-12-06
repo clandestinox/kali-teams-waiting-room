@@ -1,0 +1,48 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: xscale-waiting-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: waiting_room
+      POSTGRES_USER: waiting_room
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-cCHANGE_ME
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U waiting_room -d waiting_room"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  app:
+    build:
+      context: ./backend
+    container_name: xscale-waiting-app
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgresql+asyncpg://waiting_room:CHANGE_ME@db:5432/waiting_room
+      ALLOWED_ORIGIN: https://teams.solucionesunifix.cl
+      MEETING_URL: ${MEETING_URL:-https://teams.solucionesunifix.cl/}
+      MUSIC_DEFAULT_ENABLED: ${MUSIC_DEFAULT_ENABLED:-true}
+      SURVEY_RATE_LIMIT_RPM: ${SURVEY_RATE_LIMIT_RPM:-10}
+      WS_RATE_LIMIT_RPM: ${WS_RATE_LIMIT_RPM:-30}
+    depends_on:
+      db:
+        condition: service_healthy
+
+  nginx:
+    image: nginx:1.27-alpine
+    container_name: xscale-waiting-nginx
+    restart: unless-stopped
+    depends_on:
+      - app
+    ports:
+      - "8090:80"
+    volumes:
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./frontend:/usr/share/nginx/waiting:ro
+      - ./nginx/.htpasswd:/etc/nginx/.htpasswd:ro
+
+volumes:
+  postgres_data:

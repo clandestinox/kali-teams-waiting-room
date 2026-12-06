@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="es" x-data="waitingRoom()" x-init="init()">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>XScale | Sala de Espera</title>
+    <link rel="stylesheet" href="/static/css/rock-style.css">
+    <script defer src="/static/js/alpine.min.js"></script>
+    <script defer src="/static/js/app.js"></script>
+  </head>
+  <body>
+    <main class="stage">
+      <section class="welcome" x-show="!entered">
+        <img class="brand-mark" src="/static/images/xscale-mark.svg" alt="XScale">
+        <p class="eyebrow">XScale Live Session</p>
+        <h1>WAITING ROOM</h1>
+        <p class="lead">Infraestructura cloud, automatización y seguridad con energía de alto voltaje.</p>
+        <button class="primary-action" type="button" @click="enter()">ENTRAR A LA SALA DE ESPERA</button>
+      </section>
+
+      <section class="room" x-show="entered">
+        <header class="topbar">
+          <div class="brand">
+            <img src="/static/images/xscale-mark.svg" alt="XScale">
+            <div>
+              <strong>XScale</strong>
+              <span>Cyberpunk waiting room</span>
+            </div>
+          </div>
+          <div class="status-pill" :class="live ? 'is-live' : 'is-waiting'">
+            <span class="pulse"></span>
+            <span x-text="live ? '¡AL AIRE! - SALA INICIADA' : 'ESPERANDO AL MODERADOR'"></span>
+          </div>
+        </header>
+
+        <section class="hero-grid">
+          <div class="main-panel">
+            <p class="eyebrow">Teams Soluciones Unifix</p>
+            <h2>Tu sesión está en pre-stage.</h2>
+            <p>Mientras el moderador habilita la sala, conoce capacidades XScale para operar infraestructura crítica sin fricción.</p>
+            <div class="access-row">
+              <a class="primary-action" :class="{ disabled: !live }" :href="live ? meetingUrl : '#'" x-text="live ? 'INGRESAR A LA VIDEOLLAMADA' : 'ACCESO RESTRINGIDO'"></a>
+              <span class="microcopy" x-text="connected ? 'Canal WebSocket conectado' : 'Reconectando canal seguro...'"></span>
+            </div>
+          </div>
+
+          <aside class="service-card">
+            <div class="slide-index" x-text="String(activeSlide + 1).padStart(2, '0')"></div>
+            <h3 x-text="slides[activeSlide].title"></h3>
+            <p x-text="slides[activeSlide].copy"></p>
+            <strong x-text="slides[activeSlide].price"></strong>
+          </aside>
+        </section>
+
+        <section class="lead-card">
+          <div>
+            <p class="eyebrow">Mini encuesta</p>
+            <h3>¿Cuál es tu mayor desafío tecnológico hoy?</h3>
+          </div>
+          <div class="choice-grid">
+            <template x-for="option in ['Infraestructura', 'Automatizacion', 'Seguridad']" :key="option">
+              <button type="button" :class="{ selected: selectedChallenge === option }" @click="submitSurvey(option)" x-text="option"></button>
+            </template>
+          </div>
+          <p class="form-note" x-text="surveyMessage"></p>
+        </section>
+      </section>
+
+      <audio x-ref="music" src="/static/audio/black-in-back.mp3" preload="auto" loop></audio>
+    </main>
+  </body>
+</html>

@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="es" x-data="adminRoom()" x-init="init()">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>XScale | Admin Sala</title>
+    <link rel="stylesheet" href="/static/css/rock-style.css">
+    <script defer src="/static/js/alpine.min.js"></script>
+    <script defer src="/static/js/admin.js"></script>
+  </head>
+  <body>
+    <main class="admin-shell">
+      <header class="topbar">
+        <div class="brand">
+          <img src="/static/images/xscale-mark.svg" alt="XScale">
+          <div>
+            <strong>Admin Sala</strong>
+            <span>Control en tiempo real</span>
+          </div>
+        </div>
+        <div class="status-pill" :class="state.live ? 'is-live' : 'is-waiting'">
+          <span class="pulse"></span>
+          <span x-text="state.live ? 'TRANSMISIÓN INICIADA' : 'SALA EN ESPERA'"></span>
+        </div>
+      </header>
+
+      <section class="admin-grid">
+        <div class="metric-card">
+          <span>Usuarios conectados</span>
+          <strong x-text="metrics.connected"></strong>
+          <p>Sesiones WebSocket activas en la sala de espera.</p>
+        </div>
+        <div class="metric-card">
+          <span>Leads recientes</span>
+          <strong x-text="metrics.recent_leads.length"></strong>
+          <p>Desafíos capturados por la mini encuesta.</p>
+        </div>
+      </section>
+
+      <section class="control-panel">
+        <label>
+          Link final de videollamada
+          <input type="url" x-model="meetingUrl" placeholder="https://teams.solucionesunifix.cl/...">
+        </label>
+        <div class="admin-actions">
+          <button class="secondary-action" type="button" @click="toggleMusic()" x-text="state.music_enabled ? 'PAUSAR MÚSICA' : 'REANUDAR MÚSICA'"></button>
+          <button class="primary-action" type="button" @click="goLive()">INICIAR TRANSMISIÓN</button>
+          <button class="danger-action" type="button" @click="stopLive()">VOLVER A ESPERA</button>
+        </div>
+        <p class="form-note" x-text="message"></p>
+      </section>
+
+      <section class="lead-list">
+        <h2>Leads capturados</h2>
+        <template x-for="lead in metrics.recent_leads" :key="lead.created_at + lead.challenge">
+          <div class="lead-row">
+            <strong x-text="lead.challenge"></strong>
+            <span x-text="new Date(lead.created_at).toLocaleString('es-CL')"></span>
+          </div>
+        </template>
+      </section>
+    </main>
+  </body>
+</html>
